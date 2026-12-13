@@ -239,6 +239,8 @@ You can override route and limits via env vars:
 
 ## Exploring photographs
 
+Compact controls keep the frame title visible on large displays and leave room for touch navigation on phones.
+
 The cover links to Wheathampstead Observatory. The desktop archive uses full-width panoramas every eighth frame. Public captions correct known spelling and catalogue issues without rewriting the records. Original titles remain searchable.
 
 On a photograph, use the adjacent links or arrow keys. Select Explore fullscreen for a continuous viewer (a viewport dialog where native fullscreen is unavailable). Use +/−, wheel, pinch or double-click to zoom, drag or Shift+arrows to pan, 0 to reset, arrows or a swipe at fit size to browse, and Escape to leave. The viewer title links to the current photograph. Originals load on demand.

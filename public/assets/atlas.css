@@ -73,7 +73,8 @@ html:has(#viewer[open]) { overflow: hidden; }
   padding: max(.6rem,env(safe-area-inset-top)) 0 max(.6rem,env(safe-area-inset-bottom));
 }
 .viewer-head { padding: 0 2vw .5rem; }
-#viewer-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#viewer-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+#viewer button { width: auto; flex: 0 0 auto; }
 #stage { overflow: hidden; position: relative; touch-action: none; user-select: none; }
 #stage.zoomed { cursor: grab; }
 #stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
