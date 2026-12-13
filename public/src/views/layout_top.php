@@ -45,7 +45,11 @@ $adminIsCurrent = strpos($currentPath, (string) $config['admin_route']) === 0;
     <meta name="twitter:image" content="<?= htmlspecialchars($ogImage) ?>">
   <?php endif; ?>
   <link rel="canonical" href="<?= htmlspecialchars($canonicalUrl) ?>">
-  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/style.css?v=atlas2">
+  <?php if ($galleryIsCurrent): ?>
+    <link rel="stylesheet" href="/assets/atlas.css">
+    <script defer src="/assets/atlas.js"></script>
+  <?php endif; ?>
   <?php if (isset($image) && is_array($image)): ?>
     <?php
       $schema = [

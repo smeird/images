@@ -109,7 +109,7 @@ function field_value(string $field, $editingImage): string
       <?php endif; ?>
 
       <label>Captured at <input required type="date" name="captured_at" value="<?= htmlspecialchars((string) ($_POST['captured_at'] ?? '')) ?>"></label>
-      <label>Description <textarea name="description"><?= htmlspecialchars((string) ($_POST['description'] ?? '')) ?></textarea></label>
+      <label>Behind the image <textarea placeholder="What happened on the night? What detail should we look for?" name="description"><?= htmlspecialchars((string) ($_POST['description'] ?? '')) ?></textarea></label>
 
       <h3>Capture setup</h3>
       <?php
@@ -275,7 +275,7 @@ function field_value(string $field, $editingImage): string
         <?php endif; ?>
 
         <label>Captured at <input required type="date" name="captured_at" value="<?= htmlspecialchars(field_value('captured_at', $editingImage)) ?>"></label>
-        <label>Description <textarea name="description"><?= htmlspecialchars(field_value('description', $editingImage)) ?></textarea></label>
+        <label>Behind the image <textarea placeholder="What happened on the night? What detail should we look for?" name="description"><?= htmlspecialchars(field_value('description', $editingImage)) ?></textarea></label>
 
         <h4>Equipment + processing</h4>
         <?php

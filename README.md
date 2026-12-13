@@ -237,6 +237,14 @@ You can override route and limits via env vars:
 - `LANDING_PAGE_INSPIRATION.md` — landing-page benchmark patterns and implementation-ready layout options.
 - `CODEX_PARALLEL_TASKS.md` — parallel work planning.
 
+## Exploring photographs
+
+The cover links to Wheathampstead Observatory. The desktop archive uses full-width panoramas every eighth frame. Public captions correct known spelling and catalogue issues without rewriting the records. Original titles remain searchable.
+
+On a photograph, use the adjacent links or arrow keys. Select Explore fullscreen for a continuous viewer (a viewport dialog where native fullscreen is unavailable). Use +/−, wheel, pinch or double-click to zoom, drag or Shift+arrows to pan, 0 to reset, arrows or a swipe at fit size to browse, and Escape to leave. The viewer title links to the current photograph. Originals load on demand.
+
+In Studio, Behind the image uses the existing description field. Enter exposure as `30x180s` for calculated integration time. Free text remains as exposure, and placeholder values such as “lots” are hidden. The observation panel uses cached Wikipedia facts where available and [NASA's M31 reference](https://science.nasa.gov/asset/hubble/andromeda-galaxy-m31-wide-field-image/) for Andromeda. No data migration is needed.
+
 ## User-facing flow
 
 ```mermaid
@@ -253,7 +261,9 @@ flowchart TD
   Explore_editorial_image_mosaic --> Open_image_detail
   Open_image_detail --> Load_responsive_preview_in_large_media_stage
   Load_responsive_preview_in_large_media_stage --> Review_conditional_capture_equipment_processing_and_tags
+  Load_responsive_preview_in_large_media_stage --> Review_sky_facts_integration_and_capture_story
   Load_responsive_preview_in_large_media_stage -->|fullscreen requested| Load_high_resolution_original
+  Load_high_resolution_original --> Zoom_pan_and_browse_adjacent_photographs
   Review_conditional_capture_equipment_processing_and_tags --> Copy_image_specific_share_link
   Copy_image_specific_share_link --> Paste_in_Facebook_WhatsApp_or_iMessage
   Paste_in_Facebook_WhatsApp_or_iMessage --> Preview_card_shows_image_and_title
@@ -280,7 +290,7 @@ flowchart TD
   Upload_page --> Review_storage_and_upload_limits
   Upload_page --> Use_setup_preset_pills_and_enter_capture_details
   Use_setup_preset_pills_and_enter_capture_details --> Multi_select_append_pills_for_tags_and_processing_software
-  Upload_page --> Upload_image_and_metadata
+  Upload_page --> Add_optional_story_and_exposure --> Upload_image_and_metadata
   Upload_image_and_metadata --> Body_exceeds_effective_upload_limit
   Body_exceeds_effective_upload_limit -->|yes| Show_actionable_size_limit_error
   Body_exceeds_effective_upload_limit -->|no| MIME_and_size_validation
@@ -311,7 +321,8 @@ graph LR
   Admin_Browser --> Nginx
   Nginx --> PHP85_FPM
   PHP85_FPM --> PHP_Front_Controller
-  PHP_Front_Controller --> Template_Views
+  PHP_Front_Controller --> Public_observation_names_and_facts --> Template_Views
+  Template_Views --> Atlas_gallery_and_fullscreen_viewer
   Template_Views --> Editorial_CSS_Layer_full_bleed_cover_source_order_mosaic_responsive_detail_stage_and_admin_workspace
   Template_Views --> Canonical_and_Open_Graph_meta_tags
   PHP_Front_Controller --> Auth_CSRF_and_Rate_Limit

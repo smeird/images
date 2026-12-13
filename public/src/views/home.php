@@ -25,6 +25,7 @@ foreach ($images as $image) {
     }
 
     $imagePayload[] = [
+        'alias' => $image['search_alias'],
         'id' => (string) ($image['id'] ?? ''),
         'title' => (string) ($image['title'] ?? ''),
         'object_name' => (string) ($image['object_name'] ?? ''),
@@ -69,11 +70,7 @@ sort($tagOptions, SORT_NATURAL | SORT_FLAG_CASE);
   <div class="landing-shell__lead">
     <p class="landing-kicker"><span>Night Sky Atlas</span><span>Independent astrophotography archive</span></p>
     <h1 id="home-title"><span>Light from</span><em>the deep.</em></h1>
-    <p class="landing-intro">Nebulae, galaxies and lunar landscapes—photographed from Earth, shaped over long nights, and presented at the scale they deserve.</p>
-    <div class="landing-stats" role="list" aria-label="Gallery snapshot">
-      <span role="listitem"><strong><?= str_pad((string) count($images), 2, '0', STR_PAD_LEFT) ?></strong> captured frames</span>
-      <span role="listitem"><strong><?= str_pad((string) count($objectTypeOptions), 2, '0', STR_PAD_LEFT) ?></strong> celestial families</span>
-    </div>
+    <p class="landing-intro">My photographs of nebulae, galaxies and the Moon. Follow a night under the stars at <a href="https://ob.smeird.com/">Wheathampstead Observatory ↗</a></p>
     <div class="landing-actions">
       <a class="button-link" href="#gallery-start">Explore the archive <span aria-hidden="true">↓</span></a>
       <a class="landing-text-link" href="/about">Read the field notes <span aria-hidden="true">↗</span></a>
@@ -89,7 +86,7 @@ sort($tagOptions, SORT_NATURAL | SORT_FLAG_CASE);
     <aside class="landing-shell__spotlight" aria-label="Featured observation">
       <p class="highlight-kicker"><?= htmlspecialchars($spotlightLabel) ?></p>
       <h2><?= htmlspecialchars($featured['title']) ?></h2>
-      <p class="landing-spotlight-meta"><?= htmlspecialchars($featured['object_name']) ?><?php if (!empty($featured['captured_at'])): ?> <span aria-hidden="true">/</span> <?= htmlspecialchars($featured['captured_at']) ?><?php endif; ?></p>
+      <p class="landing-spotlight-meta"><?= htmlspecialchars($featured['object_name']) ?><?php if (!empty($featured['captured_at'])): ?> <?= $featured['object_name'] ? '/' : '' ?> <?= htmlspecialchars($featured['captured_at']) ?><?php endif; ?></p>
       <a class="landing-spotlight-link" href="/image.php?id=<?= urlencode($featured['id']) ?>">Enter this frame <span aria-hidden="true">↗</span></a>
     </aside>
   <?php endif; ?>
@@ -98,7 +95,7 @@ sort($tagOptions, SORT_NATURAL | SORT_FLAG_CASE);
   <p class="archive-heading__index">Archive / <?= str_pad((string) count($images), 2, '0', STR_PAD_LEFT) ?></p>
   <div>
     <h2 id="gallery-heading">Collected light</h2>
-    <p>Long exposures, dark skies, and distant structures arranged as a living visual journal.</p>
+    <p>Open a photograph to zoom in, explore the star field and read my capture notes.</p>
   </div>
 </section>
 <section class="filter-toolbar" aria-label="Gallery filters">
@@ -187,7 +184,7 @@ sort($tagOptions, SORT_NATURAL | SORT_FLAG_CASE);
               <span class="card-caption__index" aria-hidden="true"><?= str_pad((string) ($imageIndex + 1), 2, '0', STR_PAD_LEFT) ?></span>
               <div>
                 <h3><?= htmlspecialchars($image['title']) ?></h3>
-                <p><?= htmlspecialchars($image['object_name']) ?><?php if (!empty($image['captured_at'])): ?> <span aria-hidden="true">/</span> <?= htmlspecialchars($image['captured_at']) ?><?php endif; ?></p>
+                <p><?= htmlspecialchars($image['object_name']) ?><?php if (!empty($image['captured_at'])): ?> <?= $image['object_name'] ? '/' : '' ?> <?= htmlspecialchars($image['captured_at']) ?><?php endif; ?></p>
               </div>
               <span class="card-caption__arrow" aria-hidden="true">↗</span>
             </div>
@@ -290,6 +287,7 @@ sort($tagOptions, SORT_NATURAL | SORT_FLAG_CASE);
     if (state.search) chips.push({ label: 'Search', value: state.search, key: 'search' });
     if (state.sort && state.sort !== 'newest') chips.push({ label: 'Sort', value: state.sort, key: 'sort' });
 
+    controls.reset.hidden = !chips.length;
     if (!chips.length) {
       controls.chipSummary.innerHTML = '<span class="filter-chip-summary__empty">No active filters · showing full gallery</span>';
       return;
@@ -378,7 +376,7 @@ sort($tagOptions, SORT_NATURAL | SORT_FLAG_CASE);
       if (toMs !== null && (capturedMs === null || capturedMs > toMs)) return false;
 
       if (state.search) {
-        const haystack = [image.title, image.object_name, image.object_type, image.captured_at, image.exposure, (image.tags || []).join(' ')].join(' ').toLowerCase();
+        const haystack = [image.title, image.alias, image.object_name, image.object_type, image.captured_at, image.exposure, (image.tags || []).join(' ')].join(' ').toLowerCase();
         if (!haystack.includes(state.search)) return false;
       }
       return true;

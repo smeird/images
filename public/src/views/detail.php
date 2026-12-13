@@ -26,12 +26,17 @@ $detailAlt = $detailObject !== ''
 $detailThumbLarge = (string) ($image['thumb'] ?? '');
 $detailThumbSmall = (string) ($image['thumb_small'] ?? $detailThumbLarge);
 
+$highlights = observation_facts($image);
+$position = (int) array_search('/image.php?id=' . rawurlencode($image['id']), array_column($sequence, 'url'), true);
+$count = count($sequence);
+$previous = $sequence[($position + $count - 1) % $count];
+$next = $sequence[($position + 1) % $count];
 $factGroups = [
     'Capture' => [
         'Object' => $detailObject,
         'Object type' => (string) ($image['object_type'] ?? ''),
         'Captured' => (string) ($image['captured_at'] ?? ''),
-        'Exposure' => (string) ($image['exposure'] ?? ''),
+        'Exposure' => isset($highlights['Total integration']) ? $image['exposure'] : '',
     ],
     'Imaging train' => [
         'Equipment' => (string) ($image['equipment'] ?? ''),
@@ -53,7 +58,7 @@ $factGroups = [
 <header class="detail-titlebar">
   <p class="detail-eyebrow"><?= htmlspecialchars((string) ($image['object_type'] ?? 'Deep-sky observation')) ?></p>
   <h1><?= htmlspecialchars($detailTitle) ?></h1>
-  <p><?= htmlspecialchars($detailObject) ?><?php if (!empty($image['captured_at'])): ?> <span aria-hidden="true">/</span> <?= htmlspecialchars((string) $image['captured_at']) ?><?php endif; ?></p>
+  <p><?= htmlspecialchars($detailObject) ?><?php if (!empty($image['captured_at'])): ?> <?= $detailObject ? '/' : '' ?> <?= htmlspecialchars((string) $image['captured_at']) ?><?php endif; ?></p>
 </header>
 <article class="detail detail-viewer-layout">
   <figure class="detail-media skeleton-card" data-detail-media data-skeleton-card>
@@ -70,9 +75,41 @@ $factGroups = [
       data-detail-image
       data-skeleton-image
     >
-    <button type="button" class="fullscreen-toggle" data-fullscreen-toggle aria-label="View image in fullscreen">View fullscreen</button>
-    <figcaption><span><?= htmlspecialchars($detailTitle) ?></span><span><?= htmlspecialchars($detailObject) ?></span></figcaption>
+    <button type="button" class="fullscreen-toggle" data-open-viewer>Explore fullscreen ↗</button>
   </figure>
+  <?php if ($count > 1): ?>
+    <nav class="sequence" aria-label="Browse observations">
+      <a rel="prev" href="<?= htmlspecialchars($previous['url']) ?>">← <?= htmlspecialchars($previous['title']) ?></a>
+      <span><?= $position + 1 ?> / <?= $count ?></span>
+      <a rel="next" href="<?= htmlspecialchars($next['url']) ?>"><?= htmlspecialchars($next['title']) ?> →</a>
+    </nav>
+  <?php endif; ?>
+  <?php if ($highlights): ?>
+    <dl class="sky-facts">
+      <?php foreach ($highlights as $label => $value): ?>
+        <div><dt><?= htmlspecialchars($label) ?></dt><dd><?= htmlspecialchars($value) ?></dd></div>
+      <?php endforeach; ?>
+    </dl>
+    <?php if (($highlights['Catalogue'] ?? '') === 'M31'): ?>
+      <a class="sky-source" href="https://science.nasa.gov/asset/hubble/andromeda-galaxy-m31-wide-field-image/">M31 · NASA Science ↗</a>
+    <?php endif; ?>
+  <?php endif; ?>
+  <dialog id="viewer" aria-label="Explore photographs" data-position="<?= $position ?>">
+    <div class="viewer-head">
+      <a id="viewer-title" aria-live="polite"></a>
+      <button id="viewer-close">Close ×</button>
+    </div>
+    <div id="stage"></div>
+    <div class="viewer-controls">
+      <?php if ($count > 1): ?><button aria-label="Previous photograph" data-step="-1">←</button><?php endif; ?>
+      <button aria-label="Zoom out" id="out">−</button>
+      <button aria-label="Reset zoom" id="fit">100%</button>
+      <button aria-label="Zoom in" id="in">+</button>
+      <?php if ($count > 1): ?><button aria-label="Next photograph" data-step="1">→</button><?php endif; ?>
+    </div>
+    <small id="viewer-status" role="status"></small>
+  </dialog>
+  <script type="application/json" id="sequence"><?= json_encode($sequence, JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
   <div class="panel detail-panel skeleton-card" data-skeleton-card>
     <div class="skeleton-meta-lines detail-meta-skeleton" data-skeleton-placeholder aria-hidden="true">
       <span class="skeleton-shimmer skeleton-line skeleton-line-title"></span>
@@ -84,6 +121,7 @@ $factGroups = [
     <div class="detail-info-layout">
       <section class="detail-primary-copy">
         <?php if (trim((string) ($image['description'] ?? '')) !== ''): ?>
+          <h2 class="detail-fact-kicker">Behind the image</h2>
           <p class="detail-story"><?= nl2br(htmlspecialchars((string) $image['description'])) ?></p>
         <?php endif; ?>
 
@@ -172,13 +210,11 @@ $factGroups = [
       <?php endif; ?>
     </div>
   </div>
+  <a class="observatory" href="https://ob.smeird.com/">Wheathampstead Observatory <span>See the observing conditions ↗</span></a>
 </article>
 
 <script>
   (function () {
-    const media = document.querySelector('[data-detail-media]');
-    const image = document.querySelector('[data-detail-image]');
-    const button = document.querySelector('[data-fullscreen-toggle]');
     const shareInput = document.getElementById('image-share-url');
     const shareButton = document.querySelector('[data-copy-share-link]');
     const shareStatus = document.querySelector('[data-copy-share-status]');
@@ -204,38 +240,6 @@ $factGroups = [
         targetImage.addEventListener('error', reveal, { once: true });
       }
     });
-
-    if (!media || !image || !button || !document.fullscreenEnabled) {
-      if (button) {
-        button.hidden = true;
-      }
-    } else {
-      const setButtonLabel = () => {
-        const active = document.fullscreenElement === media;
-        button.textContent = active ? 'Exit fullscreen' : 'View fullscreen';
-        button.setAttribute('aria-label', active ? 'Exit fullscreen view' : 'View image in fullscreen');
-        media.classList.toggle('is-fullscreen', active);
-      };
-
-      button.addEventListener('click', () => {
-        if (document.fullscreenElement === media) {
-          document.exitFullscreen();
-          return;
-        }
-
-        const fullSource = image.dataset.fullSrc;
-        if (fullSource && image.dataset.highResolution !== 'true') {
-          image.src = fullSource;
-          image.removeAttribute('srcset');
-          image.removeAttribute('sizes');
-          image.dataset.highResolution = 'true';
-        }
-        media.requestFullscreen();
-      });
-
-      document.addEventListener('fullscreenchange', setButtonLabel);
-      setButtonLabel();
-    }
 
     if (shareInput && shareButton) {
       shareButton.addEventListener('click', async () => {

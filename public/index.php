@@ -12,6 +12,7 @@ if (PHP_SAPI === 'cli-server') {
 }
 
 require __DIR__ . '/src/bootstrap.php';
+require_once __DIR__ . '/src/observations.php';
 apply_security_headers();
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
@@ -30,7 +31,7 @@ if (isset($legacyPublicRoutes[$path])) {
 }
 
 if ($path === '/') {
-    $images = image_records();
+    $images = array_map('public_observation', image_records());
     render('home', [
         'title' => $config['site_name'],
         'images' => $images,
@@ -72,6 +73,17 @@ if ($path === '/image.php') {
         exit;
     }
 
+    $image = public_observation($image);
+    $sequence = [];
+    foreach (image_records() as $record) {
+        $record = public_observation($record);
+        $sequence[] = [
+            'url' => '/image.php?id=' . rawurlencode($record['id']),
+            'title' => $record['title'],
+            'thumb' => '/media.php?type=thumb&file=' . rawurlencode($record['thumb']),
+            'full' => '/media.php?type=original&file=' . rawurlencode($record['original']),
+        ];
+    }
     $wikipediaData = null;
     $wikipediaError = null;
     if (!empty($image['wikipedia_url'])) {
@@ -98,6 +110,7 @@ if ($path === '/image.php') {
     }
 
     render('detail', [
+        'sequence' => $sequence,
         'title' => $image['title'],
         'image' => $image,
         'wikipedia_data' => $wikipediaData,

@@ -1,0 +1,90 @@
+@view-transition { navigation: auto; }
+
+.site-header { transition: transform .28s ease; }
+.site-header.recede:not(:focus-within) { transform: translateY(-105%); }
+.page-home .filter-toolbar { transition: top .28s ease; }
+.page-home .recede:not(:focus-within) ~ main .filter-toolbar { top: 0; }
+#filter-reset[hidden] { display: none; }
+
+.page-home .hero--immersive::after {
+  background: linear-gradient(90deg, #030306ce, #03030652 42%, transparent 68%),
+              linear-gradient(0deg, #030306c9, transparent 44%);
+}
+.page-home .hero--immersive .hero-frame__media img { filter: none; }
+.page-home .landing-shell__lead h1, .archive-heading h2, .detail-titlebar h1 {
+  letter-spacing: -.045em;
+  line-height: .96;
+  overflow-wrap: anywhere;
+}
+.page-home .landing-shell__lead h1 { max-width: 11ch; }
+.page-home .landing-shell__lead h1 em { letter-spacing: -.035em; }
+.landing-intro a { color: inherit; text-underline-offset: .25em; }
+.page-home .archive-heading { padding-block: clamp(2rem, 5vw, 5rem) 2rem; }
+.page-home main { max-width: none; }
+@media (min-width: 901px) {
+  .page-home .gallery-mosaic .card:nth-child(8n + 8) {
+    margin-inline: clamp(-1rem, -1.2vw, -.5rem);
+    grid-row: span 17;
+    border: none;
+  }
+  .page-home .gallery-mosaic .card:nth-child(8n + 8) h3 { font-size: clamp(2rem,4vw,5rem); }
+}
+@media (max-width: 620px) {
+  .page-home .hero--immersive::after { background: linear-gradient(0deg,#030306f2, #03030680 55%, transparent 94%); }
+  .page-home .landing-shell__lead h1 { font-size: min(16vw, 5rem); }
+}
+.page-detail .detail-media { grid-template: minmax(0,1fr) / minmax(0,1fr); }
+.page-detail .detail-image { cursor: zoom-in; min-height: 0; }
+.sequence, .observatory, .viewer-head, .viewer-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+}
+.sequence { padding: 1rem 0 2rem; }
+.sequence a, .observatory, #viewer-title { color: #f5f1ed; text-decoration: none; }
+.sequence a { flex: 1; padding-block: .7rem; overflow-wrap: anywhere; }
+.sequence a:last-child { text-align: right; }
+.sequence span, .sky-facts dt, .sky-source, .observatory span, #viewer-status {
+  color: #b7b7bf;
+  font-size: .72rem;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.sky-facts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,215px),1fr)); gap: 1.5rem; }
+.sky-facts div { border-top: 1px solid #ffffff36; padding-top: 1rem; }
+.sky-facts dd { margin: .5rem 0; font: italic clamp(1.55rem,2.4vw,3rem)/1.15 Georgia,serif; overflow-wrap: anywhere; }
+.observatory { margin-top: 4rem; padding-block: 2rem; border-block: 1px solid #ffffff30; font-size: clamp(1.25rem,3vw,3rem); flex-wrap: wrap; }
+.sequence a:hover, .observatory:hover, #viewer-title:hover { color: var(--spectral-cyan); }
+html:has(#viewer[open]) { overflow: hidden; }
+#viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto auto;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  background: #020204;
+  color: white;
+  border: none;
+  padding: max(.6rem,env(safe-area-inset-top)) 0 max(.6rem,env(safe-area-inset-bottom));
+}
+.viewer-head { padding: 0 2vw .5rem; }
+#viewer-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#stage { overflow: hidden; position: relative; touch-action: none; user-select: none; }
+#stage.zoomed { cursor: grab; }
+#stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+#stage { animation: reveal .35s ease; }
+@keyframes reveal { from { opacity: .2; } }
+.viewer-controls { justify-content: center; padding: .6rem 0; gap: .35rem; }
+#viewer button { background: #101014; color: white; border: 1px solid #ffffff38; min-width: 44px; height: 44px; padding: 0 .7rem; font-size: 1.2rem; border-radius: 2px; white-space: nowrap; }
+#viewer button:hover { border-color: var(--spectral-cyan); }
+#viewer #fit, #viewer #viewer-close { font-size: .85rem; }
+#viewer-status { font-size: .63rem; text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  .site-header, .page-home .filter-toolbar { transition: none; }
+  #stage, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}
