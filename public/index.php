@@ -41,7 +41,14 @@ if ($path === '/') {
 }
 
 if ($path === '/about') {
-    render('about', ['title' => 'About']);
+    $plates = [];
+    foreach (image_records() as $record) {
+        if (!empty($record['thumb'])) {
+            $record = public_observation($record);
+            $plates[strtolower($record['title'])] = $record;
+        }
+    }
+    render('about', ['title' => 'Field Notes · ' . $config['site_name'], 'plates' => $plates]);
     exit;
 }
 

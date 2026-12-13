@@ -38,8 +38,7 @@ Implemented now:
 - Wikipedia HTTP response parsing uses the current PHP header API when available and a PHP 7.4-compatible fallback without emitting PHP 8.5 deprecation notices.
 - social preview tags on detail pages now point to the generated 800x500 JPEG thumbnail (instead of full original) to improve WhatsApp/Facebook card rendering reliability.
 - global Creative Commons messaging is now surfaced in top-of-page notice, homepage hero copy, detail attribution text, About page content, and footer copy so image licensing is unambiguous site-wide.
-- About page expanded into a long-form astrophotography learning resource with narrative instruction, inline workflow/imaging-train diagrams, and embedded reference imagery to better teach practical capture technique.
-- About page now includes a categorized external resource directory (guides, forums, planning tools, processing software, apps, and inspiration links) with card-based styling for faster learning-path navigation.
+- Field Notes at `/about` pairs four chapters with linked archive photographs, a responsive imaging train, expandable checklists and a topic-based reference directory. Missing photographs leave the guide readable. The cover prefers the Rosette Nebula and falls back to the latest available frame.
 
 Planned next:
 - continue production hardening (filter/search + client-side sorting now available on homepage with shareable query-parameter URLs).
@@ -252,6 +251,10 @@ In Studio, Behind the image uses the existing description field. Enter exposure 
 
 ```mermaid
 flowchart TD
+  Visitor_lands_on_homepage --> Field_Notes --> Setup_planning_capture_processing
+  Field_Notes --> Browse_tools_by_topic
+  Setup_planning_capture_processing --> Open_image_detail
+  Setup_planning_capture_processing --> Expand_field_checklists
   Visitor_lands_on_homepage --> See_full_bleed_rotating_spotlight_cover
   Visitor_lands_on_homepage --> See_compact_Creative_Commons_notice_and_portfolio_navigation
   See_compact_Creative_Commons_notice_and_portfolio_navigation --> Open_Wheathampstead_Observatory_or_Astrotools_from_site_footer
@@ -325,6 +328,7 @@ graph LR
   Nginx --> PHP85_FPM
   PHP85_FPM --> PHP_Front_Controller
   PHP_Front_Controller --> Public_observation_names_and_facts --> Template_Views
+  Template_Views --> Field_Notes_with_archive_photographs
   Template_Views --> Atlas_gallery_and_fullscreen_viewer
   Template_Views --> Editorial_CSS_Layer_full_bleed_cover_source_order_mosaic_responsive_detail_stage_and_admin_workspace
   Template_Views --> Canonical_and_Open_Graph_meta_tags
