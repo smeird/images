@@ -75,18 +75,35 @@
     paint();
   }
 
-  function open() {
-    if (document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(() => {});
+  let opening = false;
+  let ownsFullscreen = false;
+  async function open() {
+    if (opening || viewer.open) return;
+    opening = true;
+    // WebKit can place the page above a dialog opened during the fullscreen transition.
+    try {
+      if (document.fullscreenEnabled && !document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+        ownsFullscreen = document.fullscreenElement === document.documentElement;
+      }
+    } catch {
+      // The viewport dialog also works when native fullscreen is denied.
+    } finally {
+      opening = false;
+    }
     viewer.showModal();
     show(0);
   }
   document.querySelector('[data-open-viewer]').onclick = open;
   document.querySelector('[data-detail-image]').onclick = open;
   document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && viewer.open) viewer.close();
+    if (ownsFullscreen && !document.fullscreenElement && viewer.open) viewer.close();
   });
   viewer.onclose = () => {
-    if (document.fullscreenElement === document.documentElement) document.exitFullscreen();
+    if (ownsFullscreen && document.fullscreenElement === document.documentElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    ownsFullscreen = false;
     photo = null;
     stage.replaceChildren();
   };

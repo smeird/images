@@ -48,7 +48,7 @@ $adminIsCurrent = strpos($currentPath, (string) $config['admin_route']) === 0;
   <link rel="stylesheet" href="/assets/style.css?v=atlas2">
   <?php if ($galleryIsCurrent): ?>
     <link rel="stylesheet" href="/assets/atlas.css">
-    <script defer src="/assets/atlas.js"></script>
+    <script defer src="/assets/atlas.js?v=2"></script>
   <?php endif; ?>
   <?php if (isset($image) && is_array($image)): ?>
     <?php

@@ -240,6 +240,7 @@ You can override route and limits via env vars:
 ## Exploring photographs
 
 Compact controls keep the frame title visible on large displays and leave room for touch navigation on phones.
+The viewer waits for native fullscreen before opening its controls so WebKit keeps them clickable. If fullscreen is denied, the same controls open inside the browser window.
 
 The cover links to Wheathampstead Observatory. The desktop archive uses full-width panoramas every eighth frame. Public captions correct known spelling and catalogue issues without rewriting the records. Original titles remain searchable.
 

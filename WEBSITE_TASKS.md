@@ -113,6 +113,7 @@ This task plan is designed for a Linux + Apache + PHP environment and optimized 
 
 - [x] Cinematic dark theme with starfield background and subtle motion (respect reduced-motion accessibility setting).
 - [x] Lightbox/fullscreen viewer with smooth zoom transitions. (implemented fullscreen mode on image detail page; control pill positioned at top-right of media)
+- [x] Open controls after the fullscreen transition in WebKit and retain windowed viewing on denial.
 - [x] Add a brighter cover, observatory links, full-width panoramas, scroll-aware navigation, public title corrections, capture stories, integration and sky facts, and a touch/keyboard zoom viewer.
 - [ ] Before/after slider (stacked vs processed image), optional for advanced showcase.
 - [x] Spotlight section on homepage with rotating selection rules (latest, featured override, daily deterministic pick).
